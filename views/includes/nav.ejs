@@ -1,0 +1,162 @@
+<style>
+    .search-btn{
+        background-color: #fe424d;
+        color: white;
+        border-radius: 1.5rem;
+        padding: 0.5rem 1.2rem;
+        font-size: 0.92rem;
+        line-height: 1;
+    }
+    .search-btn:hover{
+        background-color: #fe424d;
+        color: white;
+    }
+    .search-btn i{
+        display: inline;
+        margin-right: 0.5rem;
+        font-size: 0.88rem;
+    }
+    .search-inp{
+        border-radius: 1.5rem;
+        width: 12rem;
+        padding: 0.45rem 0.9rem;
+        font-size: 0.8rem;
+    }
+    .search-form{
+        gap: 0.4rem;
+    }
+    @media (max-width: 767px){
+        .search-inp{
+            width: 9.5rem;
+            margin-bottom: 0;
+            padding: 0.4rem 0.75rem;
+        }
+        .search-btn{
+            width: auto;
+            padding: 0.45rem 1rem;
+            font-size: 0.85rem;
+        }
+    }
+    .signup-link{
+        color: #111111 !important;
+    }
+    .login-pill{
+        background-color: #fe424d;
+        color: #fff !important;
+        border-radius: 1.5rem;
+        padding: 0.45rem 1.1rem !important;
+        margin-left: 0.25rem;
+    }
+    .login-pill:hover{
+        background-color: #e23a44;
+        color: #fff !important;
+    }
+    .profile-avatar{
+        width: 2.4rem;
+        height: 2.4rem;
+        border-radius: 50%;
+        background-color: #fe424d;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.95rem;
+        border: none;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+    .profile-avatar:hover{
+        background-color: #e23a44;
+    }
+    .profile-dropdown-menu{
+        min-width: 14rem;
+        border: none;
+        border-radius: 0.8rem;
+        box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+        padding: 0.5rem;
+    }
+    .profile-dropdown-header{
+        padding: 0.5rem 0.75rem;
+        font-size: 0.85rem;
+        color: #777;
+    }
+    .profile-dropdown-menu .dropdown-item{
+        border-radius: 0.5rem;
+        padding: 0.55rem 0.75rem;
+        font-size: 0.92rem;
+    }
+    .profile-dropdown-menu .dropdown-item i{
+        width: 1.1rem;
+        margin-right: 0.5rem;
+        color: #777;
+    }
+    .profile-dropdown-menu .dropdown-item:hover i{
+        color: #fe424d;
+    }
+</style>
+
+<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/listings"><i class="fa-regular fa-compass"></i></a>
+        <button class="navbar-toggler" id="navbarToggleBtn" type="button" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+            <div class="navbar-nav">
+                <a class="nav-link" href="/listings">Explore</a>
+            </div>
+            <div class="ms-auto my-2 my-md-0">
+                <form class="d-flex align-items-center search-form" role="search" action="/listings/search/destination" method="get">
+                    <input class="form-control me-md-2 search-inp" type="search" placeholder="Search Destination" name="search" required>
+                    <button class="btn search-btn" type="submit"><i class="fa-solid fa-magnifying-glass"></i>Search</button>
+                </form>
+            </div>
+            <div class="navbar-nav ms-auto align-items-md-center">
+                <a class="nav-link" href="/listings/new">Airbnb your home</a>
+
+                <% if(!currentUser) { %>
+                    <a class="nav-link signup-link" href="/signup"><b>Signup</b></a>
+                    <a class="nav-link login-pill" href="/login"><b>Login</b></a>
+                <% } %>
+
+                <% if(currentUser) { %>
+                    <div class="dropdown">
+                        <button class="profile-avatar dropdown-toggle" type="button" id="profileMenuBtn" data-bs-toggle="dropdown" aria-expanded="false" title="<%= currentUser.firstName %> <%= currentUser.lastName %>">
+                            <%= (currentUser.firstName ? currentUser.firstName[0] : currentUser.username[0]).toUpperCase() %><%= currentUser.lastName ? currentUser.lastName[0].toUpperCase() : "" %>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end profile-dropdown-menu" aria-labelledby="profileMenuBtn">
+                            <li class="profile-dropdown-header">Signed in as <strong>@<%= currentUser.username %></strong></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/profile"><i class="fa-solid fa-user"></i>My Profile</a></li>
+                            <li><a class="dropdown-item" href="/listings/new"><i class="fa-solid fa-plus"></i>Airbnb your home</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="/logout"><i class="fa-solid fa-right-from-bracket"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<script>
+    (function () {
+        const toggleBtn = document.getElementById("navbarToggleBtn");
+        const collapseMenu = document.getElementById("navbarNavAltMarkup");
+        if (!toggleBtn || !collapseMenu) return;
+
+        toggleBtn.addEventListener("click", function () {
+            const isOpen = collapseMenu.classList.contains("show");
+            collapseMenu.classList.toggle("show", !isOpen);
+            toggleBtn.setAttribute("aria-expanded", String(!isOpen));
+        });
+
+        window.addEventListener("resize", function () {
+            if (window.innerWidth >= 768) {
+                collapseMenu.classList.remove("show");
+                toggleBtn.setAttribute("aria-expanded", "false");
+            }
+        });
+    })();
+</script>

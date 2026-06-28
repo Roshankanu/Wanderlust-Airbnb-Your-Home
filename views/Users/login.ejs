@@ -1,0 +1,53 @@
+<% layout("/layout/boilerplate.ejs") %>
+
+    <style>
+        .login-card {
+            max-width: 420px;
+            margin: 2rem auto;
+            padding: 2rem 2rem 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .login-btn {
+            background-color: #fe424d;
+            color: white;
+            border-radius: 1.5rem;
+            padding: 0.5rem 1.2rem;
+            font-size: 0.92rem;
+            line-height: 1;
+        }
+
+        .login-btn:hover {
+            background-color: #fe424d;
+            color: white;
+        }
+    </style>
+
+    <body>
+        <div class="row mt-3">
+            <div class="login-card col-12">
+                <h3 class="text-center mb-4">Log in</h3>
+                <form method="post" action="/login" novalidate class="needs-validation">
+
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Email or Username</label>
+                        <input type="text" name="username" id="username" placeholder="Enter email or username"
+                            class="form-control" required autofocus>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" name="password" id="password" placeholder="Enter password"
+                            class="form-control" required>
+                    </div>
+
+                    <button class="btn login-btn mt-2">Log in</button>
+                </form>
+
+                <p class="text-center mt-4 mb-0" style="font-size:0.9rem;">
+                    Don't have an account? <a href="/signup">Sign up</a>
+                </p>
+            </div>
+        </div>
+    </body>

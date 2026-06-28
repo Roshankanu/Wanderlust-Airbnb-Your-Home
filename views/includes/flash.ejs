@@ -1,0 +1,96 @@
+<style>
+    /* ── Flash Alerts ─────────────────────────────────── */
+    .flash-alert {
+        border: none;
+        border-radius: 0.85rem;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.10);
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.95rem 1.1rem;
+
+        /* Entry transition */
+        opacity: 0;
+        transform: translateY(-12px);
+        animation: flashSlideIn 0.35s ease forwards;
+    }
+
+    @keyframes flashSlideIn {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Exit transition (added via JS) */
+    .flash-alert.flash-hide {
+        opacity: 0;
+        transform: translateY(-10px);
+        transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .flash-alert i.flash-icon {
+        font-size: 1.15rem;
+        margin-top: 0.1rem;
+        flex-shrink: 0;
+    }
+
+    .flash-alert .flash-text {
+        flex: 1;
+        font-weight: 500;
+        font-size: 0.93rem;
+    }
+
+    /* Success */
+    .flash-alert.alert-success {
+        background: #e9f9ee;
+        color: #146c2e;
+    }
+    .flash-alert.alert-success i.flash-icon {
+        color: #1ba34d;
+    }
+
+    /* Error / Danger */
+    .flash-alert.alert-danger {
+        background: #fdeceb;
+        color: #9c1d12;
+    }
+    .flash-alert.alert-danger i.flash-icon {
+        color: #fe424d;
+    }
+</style>
+
+<% if (success && success.length) { %>
+    <div class="alert flash-alert alert-success col-12 col-md-8 col-lg-6 mx-auto mt-3"
+         role="alert"
+         data-autohide="4000">
+        <i class="fa-solid fa-circle-check flash-icon"></i>
+        <span class="flash-text"><%= success %></span>
+        <button type="button" class="btn-close" aria-label="Close"
+                onclick="dismissFlash(this.closest('.flash-alert'))"></button>
+    </div>
+<% } %>
+
+<% if (error && error.length) { %>
+    <div class="alert flash-alert alert-danger col-12 col-md-8 col-lg-6 mx-auto mt-3"
+         role="alert"
+         data-autohide="6000">
+        <i class="fa-solid fa-circle-exclamation flash-icon"></i>
+        <span class="flash-text"><%= error %></span>
+        <button type="button" class="btn-close" aria-label="Close"
+                onclick="dismissFlash(this.closest('.flash-alert'))"></button>
+    </div>
+<% } %>
+
+<script>
+    function dismissFlash(el) {
+        el.classList.add("flash-hide");
+        setTimeout(() => el.remove(), 420);
+    }
+
+    // Auto-hide after delay
+    document.querySelectorAll(".flash-alert[data-autohide]").forEach(function (el) {
+        const delay = parseInt(el.getAttribute("data-autohide"), 10) || 5000;
+        setTimeout(() => dismissFlash(el), delay);
+    });
+</script>

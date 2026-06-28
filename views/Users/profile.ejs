@@ -1,0 +1,203 @@
+<% layout("/layout/boilerplate.ejs") %>
+
+<style>
+    .profile-hero{
+        background: linear-gradient(135deg, #fe424d 0%, #ff7a82 100%);
+        border-radius: 1.2rem;
+        padding: 2.2rem 1.5rem;
+        color: #fff;
+        text-align: center;
+        margin-top: 1.5rem;
+        box-shadow: 0 8px 28px rgba(254,66,77,0.25);
+    }
+    .profile-hero-avatar{
+        width: 6rem;
+        height: 6rem;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.18);
+        border: 3px solid rgba(255,255,255,0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.1rem;
+        font-weight: 700;
+        margin: 0 auto 1rem;
+    }
+    .profile-hero h2{
+        margin-bottom: 0.15rem;
+        font-weight: 700;
+    }
+    .profile-hero .username{
+        opacity: 0.9;
+        font-size: 0.95rem;
+    }
+    .verified-badge{
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        background: rgba(255,255,255,0.2);
+        border-radius: 1rem;
+        padding: 0.25rem 0.8rem;
+        font-size: 0.8rem;
+        margin-top: 0.6rem;
+    }
+    .profile-info-grid{
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+    .profile-info-card{
+        background: #fff;
+        border: 1px solid #eee;
+        border-radius: 1rem;
+        padding: 1.1rem 1.3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .profile-info-card:hover{
+        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+        transform: translateY(-2px);
+    }
+    .profile-info-icon{
+        width: 2.6rem;
+        height: 2.6rem;
+        border-radius: 50%;
+        background: #fdeceb;
+        color: #fe424d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+    .profile-info-label{
+        font-size: 0.78rem;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        margin-bottom: 0.1rem;
+    }
+    .profile-info-value{
+        font-weight: 600;
+        color: #222;
+        word-break: break-word;
+    }
+    .profile-actions{
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 1.75rem;
+    }
+    .profile-btn{
+        border-radius: 1.5rem;
+        padding: 0.55rem 1.4rem;
+        font-weight: 600;
+        font-size: 0.92rem;
+        text-decoration: none;
+    }
+    .profile-btn-primary{
+        background-color: #fe424d;
+        color: #fff !important;
+        border: none;
+    }
+    .profile-btn-primary:hover{
+        background-color: #e23a44;
+        color: #fff !important;
+    }
+    .profile-btn-outline{
+        background: #fff;
+        color: #fe424d !important;
+        border: 1.5px solid #fe424d;
+    }
+    .profile-btn-outline:hover{
+        background: #fdeceb;
+    }
+
+    @media (max-width: 575px){
+        .profile-hero{
+            padding: 1.6rem 1rem;
+        }
+        .profile-hero-avatar{
+            width: 5rem;
+            height: 5rem;
+            font-size: 1.7rem;
+        }
+        .profile-info-card{
+            padding: 1rem;
+        }
+    }
+</style>
+
+<body>
+    <div class="row mb-4">
+        <div class="col-12 col-lg-8 mx-auto">
+
+            <div class="profile-hero">
+                <div class="profile-hero-avatar">
+                    <%= (user.firstName ? user.firstName[0] : user.username[0]).toUpperCase() %><%= user.lastName ? user.lastName[0].toUpperCase() : "" %>
+                </div>
+                <h2><%= user.firstName %> <%= user.lastName %></h2>
+                <div class="username">@<%= user.username %></div>
+                <% if (user.isVerified) { %>
+                    <div class="verified-badge"><i class="fa-solid fa-circle-check"></i> Gmail Verified</div>
+                <% } %>
+            </div>
+
+            <div class="profile-info-grid">
+                <div class="profile-info-card">
+                    <div class="profile-info-icon"><i class="fa-solid fa-envelope"></i></div>
+                    <div>
+                        <div class="profile-info-label">Email</div>
+                        <div class="profile-info-value"><%= user.email %></div>
+                    </div>
+                </div>
+
+                <div class="profile-info-card">
+                    <div class="profile-info-icon"><i class="fa-solid fa-venus-mars"></i></div>
+                    <div>
+                        <div class="profile-info-label">Gender</div>
+                        <div class="profile-info-value"><%= user.gender %></div>
+                    </div>
+                </div>
+
+                <div class="profile-info-card">
+                    <div class="profile-info-icon"><i class="fa-solid fa-cake-candles"></i></div>
+                    <div>
+                        <div class="profile-info-label">Age</div>
+                        <div class="profile-info-value"><%= user.age %> years</div>
+                    </div>
+                </div>
+
+                <div class="profile-info-card">
+                    <div class="profile-info-icon"><i class="fa-solid fa-house"></i></div>
+                    <div>
+                        <div class="profile-info-label">Listings Posted</div>
+                        <div class="profile-info-value"><%= listingCount %></div>
+                    </div>
+                </div>
+
+                <% if (user.createdAt) { %>
+                    <div class="profile-info-card">
+                        <div class="profile-info-icon"><i class="fa-solid fa-calendar-days"></i></div>
+                        <div>
+                            <div class="profile-info-label">Member Since</div>
+                            <div class="profile-info-value">
+                                <%= new Date(user.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) %>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+
+            <div class="profile-actions">
+                <a href="/listings/new" class="profile-btn profile-btn-primary"><i class="fa-solid fa-plus me-1"></i> Airbnb your home</a>
+                <a href="/listings" class="profile-btn profile-btn-outline"><i class="fa-solid fa-compass me-1"></i> Explore listings</a>
+            </div>
+
+        </div>
+    </div>
+</body>
