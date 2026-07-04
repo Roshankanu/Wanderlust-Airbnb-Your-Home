@@ -43,6 +43,12 @@ const userSchema = new Schema(
     emailOtpExpiry: {
       type: Date,
     },
+    resetPasswordTokenHash: {
+      type: String,
+    },
+    resetPasswordExpires: {
+      type: Date,
+    },
     isVerified: {
       type: Boolean,
       default: false,
@@ -53,6 +59,9 @@ const userSchema = new Schema(
 // Allows login with either "username" or "email" in the same input field
 userSchema.plugin(passportLocalMongoose, {
   usernameQueryFields: ["email"],
+  iterations: 12000,
 });
+
+userSchema.index({ resetPasswordTokenHash: 1, resetPasswordExpires: 1 });
 
 module.exports = mongoose.model("User", userSchema);

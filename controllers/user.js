@@ -1,10 +1,15 @@
 const User = require("../models/user.js");
 const Listing = require("../models/listing.js");
+const crypto = require("crypto");
 const otpGenerator = require("../utils/otpGenerator.js");
-const sendOtpToEmail = require("../services/emailServices.js");
+const {
+    sendOtpToEmail,
+    sendPasswordResetEmail,
+} = require("../services/emailServices.js");
 const { signupSchema } = require("../schema.js");
 
 const OTP_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const RESET_TOKEN_TTL_MS = 15 * 60 * 1000; // 15 minutes
 
 //-------------------------------------------------------
 // STEP 1 - show signup page (step shown depends on session progress)
@@ -206,6 +211,96 @@ module.exports.postLogin = async (req, res) => {
     req.flash("success", firstName ? `Welcome back, ${firstName}!` : "Welcome back!");
     let redirectUrl = res.locals.redirectUrl || "/listings";
     res.redirect(redirectUrl);
+};
+
+//-------------------------------------------------------
+// FORGOT PASSWORD + RESET PASSWORD
+//-------------------------------------------------------
+module.exports.getForgotPassword = (req, res) => {
+    res.render("../views/Users/forgot-password.ejs");
+};
+
+module.exports.postForgotPassword = async (req, res) => {
+    const email = (req.body.email || "").trim().toLowerCase();
+
+    if (!email) {
+        req.flash("error", "Please enter your registered email address.");
+        return res.redirect("/forgot-password");
+    }
+
+    const user = await User.findOne({ email });
+
+    // Keep response generic so attackers cannot enumerate registered emails.
+    if (user) {
+        const rawToken = crypto.randomBytes(32).toString("hex");
+        const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+
+        user.resetPasswordTokenHash = tokenHash;
+        user.resetPasswordExpires = new Date(Date.now() + RESET_TOKEN_TTL_MS);
+        await user.save({ validateBeforeSave: false });
+
+        const resetLink = `${req.protocol}://${req.get("host")}/reset-password/${rawToken}`;
+        // Send in background so users don't wait on slow SMTP round-trips.
+        sendPasswordResetEmail(user.email, user.firstName || user.username, resetLink).catch((err) => {
+            console.error("Password reset email failed:", err.message);
+        });
+    }
+
+    req.flash(
+        "success",
+        "If an account exists for that email, a reset link has been sent. Please check your inbox."
+    );
+    res.redirect("/login");
+};
+
+module.exports.getResetPasswordForm = async (req, res) => {
+    const tokenHash = crypto.createHash("sha256").update(req.params.token).digest("hex");
+
+    const user = await User.findOne({
+        resetPasswordTokenHash: tokenHash,
+        resetPasswordExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+        req.flash("error", "This reset link is invalid or has expired. Please request a new one.");
+        return res.redirect("/forgot-password");
+    }
+
+    res.render("../views/Users/reset-password.ejs", { token: req.params.token });
+};
+
+module.exports.postResetPassword = async (req, res) => {
+    const { password, confirmPassword } = req.body;
+
+    if (!password || password.length < 8) {
+        req.flash("error", "Your new password must be at least 8 characters long.");
+        return res.redirect(`/reset-password/${req.params.token}`);
+    }
+
+    if (password !== confirmPassword) {
+        req.flash("error", "Passwords do not match. Please try again.");
+        return res.redirect(`/reset-password/${req.params.token}`);
+    }
+
+    const tokenHash = crypto.createHash("sha256").update(req.params.token).digest("hex");
+    const user = await User.findOne({
+        resetPasswordTokenHash: tokenHash,
+        resetPasswordExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+        req.flash("error", "This reset link is invalid or has expired. Please request a new one.");
+        return res.redirect("/forgot-password");
+    }
+
+    await user.setPassword(password);
+
+    user.resetPasswordTokenHash = undefined;
+    user.resetPasswordExpires = undefined;
+    await user.save({ validateBeforeSave: false });
+
+    req.flash("success", "Your password has been reset successfully. Please log in.");
+    res.redirect("/login");
 };
 
 module.exports.logOut = (req, res, next) => {

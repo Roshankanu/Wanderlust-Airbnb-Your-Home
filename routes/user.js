@@ -23,6 +23,14 @@ router.route("/login")
 .get(userController.getLogin)
 .post(saveredirectUrl,passport.authenticate('local', { failureRedirect: '/login', failureFlash:true}),userController.postLogin);
 
+router.route("/forgot-password")
+.get(userController.getForgotPassword)
+.post(asyncWrap(userController.postForgotPassword));
+
+router.route("/reset-password/:token")
+.get(asyncWrap(userController.getResetPasswordForm))
+.post(asyncWrap(userController.postResetPassword));
+
 router.get("/logout",userController.logOut);
 
 //for viewing the logged-in user's profile
